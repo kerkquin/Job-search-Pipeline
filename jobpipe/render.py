@@ -20,7 +20,7 @@ def file_stem(resume, version):
     return f"{_slug(resume['contact']['name'])}_{_slug(version['title'])}"
 
 
-def build(resume_path, out_dir, key):
+def build(resume_path, out_dir, key, run=subprocess.run):
     resume = json.load(open(resume_path, encoding="utf-8"))
     version = next((v for v in resume["versions"] if v["key"] == key), None)
     if version is None:
@@ -28,32 +28,42 @@ def build(resume_path, out_dir, key):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     docx = out_dir / (file_stem(resume, version) + ".docx")
-    p = subprocess.run(["node", str(ROOT / "render" / "build_resume.js"), str(resume_path), key, str(docx)],
+    p = run(["node", str(ROOT / "render" / "build_resume.js"), str(resume_path), key, str(docx)],
                        capture_output=True, text=True, cwd=ROOT)
     if p.returncode != 0 or not docx.exists():
         raise RenderError("Word file not made: " + (p.stderr.strip() or "node failed") + ". Run ./setup.")
+    pdf = docx.with_suffix(".pdf")
+    if pdf.exists():
+        pdf.unlink()  # never report last run's PDF as new
     soffice = shutil.which("soffice") or "/Applications/LibreOffice.app/Contents/MacOS/soffice"
     profile = tempfile.mkdtemp(prefix="lo-")  # separate profile so an open LibreOffice window doesn't block us
     try:
-        p = subprocess.run([soffice, f"-env:UserInstallation=file://{profile}", "--headless", "--convert-to", "pdf",
+        p = run([soffice, f"-env:UserInstallation=file://{profile}", "--headless", "--convert-to", "pdf",
                             "--outdir", str(out_dir), str(docx)], capture_output=True, text=True, timeout=180)
     except (FileNotFoundError, subprocess.TimeoutExpired) as e:
         raise RenderError(f"PDF not made ({e.__class__.__name__}). Install LibreOffice: brew install --cask libreoffice")
     finally:
         shutil.rmtree(profile, ignore_errors=True)
-    pdf = docx.with_suffix(".pdf")
     if not pdf.exists():
         raise RenderError("PDF not made: " + (p.stderr.strip() or "LibreOffice gave no output"))
     return pdf
+
+
+def pages_problem(pages, limit):
+    if not pages:
+        return "Couldn't count the PDF's pages. Open it and check it yourself."
+    if pages > limit:
+        return f"Pages: {pages}, your limit is {limit}. Cut the weakest bullets, not the font size."
+    return None
 
 
 def check_pdf(pdf, limit, resume, version):
     problems = []
     info = subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True).stdout
     m = re.search(r"Pages:\s+(\d+)", info)
-    pages = int(m.group(1)) if m else 0
-    if pages > limit:
-        problems.append(f"Pages: {pages}, your limit is {limit}. Cut the weakest bullets, not the font size.")
+    pp = pages_problem(int(m.group(1)) if m else None, limit)
+    if pp:
+        problems.append(pp)
     text = " ".join(subprocess.run(["pdftotext", str(pdf), "-"], capture_output=True, text=True).stdout.split())
     must = [resume["contact"].get("name", ""), resume["contact"].get("email", "")] + [r["company"] for r in version.get("roles", [])]
     for s in must:

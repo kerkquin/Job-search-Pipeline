@@ -27,14 +27,14 @@ Your resumes appear in `resume/`. Run `./jobs resume` again any time: Claude rea
 
 ## How it keeps your resume honest and human
 
-- **Nothing is invented.** Every number in the resume must exist in your saved facts, and every employer must be one you listed. If not, the build stops and tells you which line.
+- **Nothing is invented.** Every number in the resume must exist in your saved facts, and every employer must be one you listed. If not, the build stops and tells you which number and which section.
 - **A never-mention list.** Tell Claude about anything that must stay off your resume, such as a current client or a confidential project. The build checks for it every time.
 - **Plain language.** Words like "spearheaded" or "results-driven" are flagged so you can say what you actually did.
 - **ATS-safe layout.** One column, no tables or photos, a standard font. The PDF is checked so your name, email and employers can be read as text, and so it fits the page limit (one page under 10 years of experience, two at most).
 
 ## Your data stays on your Mac
 
-`profile/` (your facts) and `resume/` (your files) are never committed: they are in `.gitignore`. The interview runs on your own Claude sign-in, and Claude may only write inside `profile/`. It cannot run commands or browse the web during the interview.
+`profile/` (your facts) and `resume/` (your files) are never committed: they are in `.gitignore`. The interview runs on your own Claude sign-in in a restricted session: Claude gets only file reading and writing, no commands, no web and none of your other Claude add-ons, and it can only change files in `profile/` without asking. If it ever asks to touch another file, say no.
 
 ## Run the tests
 

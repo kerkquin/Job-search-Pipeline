@@ -7,7 +7,30 @@ from datetime import date
 
 BANNED = ["spearheaded", "leveraged", "results-driven", "synergy", "dynamic", "passionate",
           "rockstar", "ninja", "cutting-edge", "proven track record", "go-getter", "detail-oriented"]
-NUM = re.compile(r"\d+(?:\.\d+)?")
+NUM = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?")
+
+
+def _nums(text):
+    return {n.replace(",", "") for n in NUM.findall(text)}
+
+
+def _work_numbers(facts):
+    """Numbers the user gave about their work. Contact details, salary and start/end months don't count."""
+    f = {k: v for k, v in facts.items() if k not in ("contact", "salary_floor", "name")}
+    roles = []
+    years = set()
+    for r in facts.get("roles") or []:
+        roles.append({k: v for k, v in r.items() if k not in ("start", "end")})
+        for k in ("start", "end"):
+            m = re.match(r"(\d{4})", str(r.get(k) or ""))
+            if m:
+                years.add(m.group(1))
+    f["roles"] = roles
+    return _nums(json.dumps(f, ensure_ascii=False)) | years
+
+
+def _term(t):
+    return re.compile(r"(?<!\w)" + re.escape(t) + r"(?!\w)", re.IGNORECASE)
 
 
 def validate_facts(d):
@@ -29,44 +52,48 @@ def validate_facts(d):
 
 
 def _texts(version, contact):
-    yield version.get("title", ""), "title"
-    yield version.get("summary", ""), "summary"
-    for s in version.get("skills", []):
-        yield " ".join([s.get("label", "")] + s.get("items", [])), "skills"
-    for r in version.get("roles", []):
-        yield " ".join([r.get("company", ""), r.get("title", ""), r.get("location", ""), r.get("dates", "")]), r.get("company", "")
-        for b in r.get("bullets", []):
-            yield b, r.get("company", "")
-    for p in version.get("projects", []):
-        yield " ".join([p.get("name", ""), p.get("note", "")] + p.get("bullets", [])), "projects"
-    for x in version.get("certifications", []) + version.get("education", []):
+    s_ = lambda x: str(x) if x is not None else ""  # noqa: E731
+    l_ = lambda x: [s_(i) for i in x] if isinstance(x, list) else []  # noqa: E731
+    yield s_(version.get("title")), "title"
+    yield s_(version.get("summary")), "summary"
+    for s in version.get("skills") or []:
+        yield " ".join([s_(s.get("label"))] + l_(s.get("items"))), "skills"
+    for r in version.get("roles") or []:
+        where = s_(r.get("company")) or "a job"
+        yield " ".join(s_(r.get(k)) for k in ("company", "title", "location", "dates")), where
+        for b in l_(r.get("bullets")):
+            yield b, where
+    for p in version.get("projects") or []:
+        yield " ".join([s_(p.get("name")), s_(p.get("note"))] + l_(p.get("bullets"))), "projects"
+    for x in l_(version.get("certifications")) + l_(version.get("education")):
         yield x, "education"
 
 
 def validate_resume(resume, facts):
     errs, warns = [], []
-    facts_text = json.dumps(facts, ensure_ascii=False)
-    known_nums = set(NUM.findall(facts_text))
-    companies = {r.get("company", "").lower() for r in facts.get("roles", [])}
-    never = [t.lower() for t in facts.get("never_mention", []) if t.strip()]
+    known_nums = _work_numbers(facts)
+    companies = {str(r.get("company") or "").lower() for r in facts.get("roles") or []}
+    never = [_term(t.strip()) for t in facts.get("never_mention") or [] if t and t.strip()]
     contact = resume.get("contact") or {}
     contact_text = " ".join(str(v) for v in contact.values())
     for t in never:
-        if t in contact_text.lower():
+        if t.search(contact_text):
             errs.append("never-mention term found in contact details")
-    for v in resume.get("versions", []):
+    if not resume.get("versions"):
+        errs.append("resume has no versions; run ./jobs resume to draft them")
+    for v in resume.get("versions") or []:
         key = v.get("key", "?")
         if not v.get("roles"):
             errs.append(f"{key}: has no jobs")
-        for r in v.get("roles", []):
-            if r.get("company", "").lower() not in companies:
+        for r in v.get("roles") or []:
+            if str(r.get("company") or "").lower() not in companies:
                 errs.append(f"{key}: company '{r.get('company')}' is not in your facts")
         for text, where in _texts(v, contact):
             low = text.lower()
             for t in never:
-                if t in low:
+                if t.search(text):
                     errs.append(f"{key}: never-mention term found in {where}")
-            for n in NUM.findall(text):
+            for n in sorted(_nums(text)):
                 if n not in known_nums:
                     errs.append(f"{key}: the number {n} in {where} is not in your facts")
             for b in BANNED:

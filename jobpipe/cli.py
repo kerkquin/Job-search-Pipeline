@@ -26,7 +26,17 @@ def cmd_resume(args, root, deps):
         return 1
     if not args.render_only:
         if args.from_file:
-            interview.import_old_resume(args.from_file, profile)
+            src = Path(args.from_file).expanduser()
+            if not src.is_file():
+                print(f"Can't find {src}. Check the path (tip: drag the file into Terminal).")
+                return 2
+            try:
+                txt = interview.import_old_resume(src, profile)
+            except (ValueError, OSError, subprocess.CalledProcessError) as e:
+                print(f"Couldn't read your old resume: {e}")
+                return 2
+            if not txt.read_text(errors="replace").strip():
+                print("Your old resume has no readable text (maybe a scanned image). Claude will ask you everything instead.")
         updating = (profile / "facts.json").exists()
         subprocess.call(interview.command(root, updating), cwd=root)
     try:

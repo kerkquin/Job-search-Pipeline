@@ -5,7 +5,7 @@ Copyright (c) 2026 Kerk Gerald Quinamot. MIT License.
 import shutil, subprocess
 from pathlib import Path
 
-ALLOWED = ["Read", "Edit(./profile/**)", "Write(./profile/**)"]
+ALLOWED = ["Read(./profile/**)", "Edit(./profile/**)", "Write(./profile/**)"]
 DENIED = ["Bash", "WebSearch", "WebFetch"]
 
 
@@ -17,7 +17,11 @@ def command(repo, updating=False):
         first += " My old resume is in profile/old-resume.txt."
     if updating:
         first += " I already have profile/facts.json; help me update it."
-    return ["claude", "--append-system-prompt", prompt,
+    # --restricted removes command-running tools and confines file tools to this folder;
+    # --tools keeps only Read/Edit/Write; --strict-mcp-config drops the user's MCP servers;
+    # manual mode means anything outside profile/ still needs the user's explicit yes.
+    return ["claude", "--restricted", "--tools", "Read,Edit,Write", "--strict-mcp-config",
+            "--permission-mode", "manual", "--append-system-prompt", prompt,
             "--allowedTools", *ALLOWED, "--disallowedTools", *DENIED, "--", first]
 
 
