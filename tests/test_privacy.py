@@ -29,3 +29,14 @@ class ScanTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CommitScanTest(unittest.TestCase):
+    def test_finds_term_in_commit_author_email(self):
+        from privacy_scan import scan_commits
+        log = "abc123\x1fKerk\x1fkerk@acme.com.au\x1fsubject\x1e"
+        self.assertEqual(scan_commits(log, ["acme"]), ["abc123"])
+
+    def test_clean_commits_pass(self):
+        from privacy_scan import scan_commits
+        self.assertEqual(scan_commits("abc\x1fA\x1fa@users.noreply.github.com\x1fmsg\x1e", ["acme"]), [])
