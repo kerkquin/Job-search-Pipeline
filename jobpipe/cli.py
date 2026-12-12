@@ -2,7 +2,7 @@
 
 Copyright (c) 2026 Kerk Gerald Quinamot. MIT License.
 """
-import argparse, json, os, shutil, subprocess, sys, urllib.request, webbrowser
+import argparse, json, os, shutil, subprocess, sys, time, urllib.request, webbrowser
 from datetime import date
 from pathlib import Path
 
@@ -86,8 +86,9 @@ def _profile_ready(root):
     return False
 
 
-def confirm_account(root, claude_path, ask=input, run=subprocess.run):
-    """First sweep: show which Claude account is signed in and save it only if the user says yes."""
+def confirm_account(root, claude_path, ask=input, run=None):
+    """Show which Claude account is signed in and save it only if the user says yes."""
+    run = run or subprocess.run
     try:
         st = json.loads(run([claude_path, "auth", "status"], capture_output=True, text=True, timeout=60).stdout)
     except (ValueError, OSError, subprocess.SubprocessError):
@@ -103,7 +104,7 @@ def confirm_account(root, claude_path, ask=input, run=subprocess.run):
     return True
 
 
-def cmd_sweep(args, root, deps):
+def cmd_sweep(args, root, deps, ask=input):
     root = Path(root)
     if not _profile_ready(root):
         return 6
@@ -121,8 +122,15 @@ def cmd_sweep(args, root, deps):
     if not claude:
         print("Claude Code isn't installed. See ./setup.")
         return 1
-    if not s.get("expected_email") and not confirm_account(root, claude):
-        return 3
+    try:
+        st = json.loads(subprocess.run([claude, "auth", "status"], capture_output=True, text=True, timeout=60).stdout)
+    except (ValueError, OSError, subprocess.SubprocessError):
+        st = {}
+    if not finder.account_ok(st, s.get("expected_email"), s.get("config_dir")):
+        if s.get("expected_email"):
+            print(f"Your searches are set to run on {s['expected_email']}, but Claude is signed in to something else.")
+        if not confirm_account(root, claude, ask=ask):
+            return 3
     s = settings.load(root)
     print("Searching. This usually takes 5 to 25 minutes...")
     return finder.finder_main(root, s, [claude], date.today().isoformat(), send_fn=lambda t, b: print(f"{t}: {b}"))
@@ -168,7 +176,7 @@ def auto_on(root, run=subprocess.run, install=agents.install, token_works=_token
         print("The saved token didn't work. Delete it and make a new one:\n"
               f"  security delete-generic-password -s {TOKEN_ITEM}\n" + TOKEN_STEPS)
         return 1
-    install(root, sys.executable)
+    install(root, sys.executable, claude_path=s.get("claude_path"))
     print(f"On. The board runs at http://localhost:{s['port']}, the search runs every day at 7:00,\n"
           "and reminders are checked every 15 minutes. Turn it all off with: ./jobs auto off")
     return 0
@@ -209,6 +217,12 @@ def _server(root, s):
     return make_server(s["port"], s["db_path"], str(Path(root) / "web"), profile=lambda: {"versions": profile.versions(root)})
 
 
+def _port_busy(s):
+    print(f"Port {s['port']} is in use by another program. Pick another number and set it as "
+          f'"port" in profile/config.json, for example: "port": 8766')
+    return 1
+
+
 def cmd_board(args, root, deps):
     s = settings.load(root)
     url = f"http://localhost:{s['port']}"
@@ -219,7 +233,10 @@ def cmd_board(args, root, deps):
         return 0
     except OSError:
         pass
-    srv = _server(root, s)
+    try:
+        srv = _server(root, s)
+    except OSError:
+        return _port_busy(s)
     print(f"Board: {url}  (press Ctrl+C to stop; ./jobs auto on keeps it running for you)")
     webbrowser.open(url)
     try:
@@ -230,7 +247,13 @@ def cmd_board(args, root, deps):
 
 
 def cmd_serve(args, root, deps):
-    _server(root, settings.load(root)).serve_forever()
+    s = settings.load(root)
+    try:
+        srv = _server(root, s)
+    except OSError:
+        time.sleep(60)  # launchd restarts this; wait so the log doesn't fill up
+        return _port_busy(s)
+    srv.serve_forever()
     return 0
 
 

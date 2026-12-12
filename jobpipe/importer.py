@@ -45,6 +45,19 @@ def _never(terms):
     return [re.compile(r"(?<!\w)" + re.escape(t.strip()) + r"(?!\w)", re.IGNORECASE) for t in terms or [] if t and t.strip()]
 
 
+def _strings(v):
+    """Every string in a lead, each matched on its own (so a line break can't hide a term)."""
+    if isinstance(v, str):
+        yield v
+    elif isinstance(v, dict):
+        for k, x in v.items():
+            yield str(k)
+            yield from _strings(x)
+    elif isinstance(v, (list, tuple)):
+        for x in v:
+            yield from _strings(x)
+
+
 def validate_lead(lead: dict, today: str, apps: list, never=(), versions=None):
     missing = [k for k in REQUIRED if k not in lead]
     if missing:
@@ -67,8 +80,8 @@ def validate_lead(lead: dict, today: str, apps: list, never=(), versions=None):
     prep = lead["prep"]
     if not isinstance(prep, dict) or not prep.get("resume") or (versions and prep.get("resume") not in versions):
         return "prep.resume must be one of your resume versions: " + ", ".join(versions or ["(any)"])
-    text = json.dumps(lead, ensure_ascii=False)
-    if any(p.search(text) for p in _never(never)):
+    pats = _never(never)
+    if pats and any(p.search(t) for t in _strings(lead) for p in pats):
         return "never-mention term"
     link = norm_link(lead["link"])
     key = _key(lead["company"], lead["role"])

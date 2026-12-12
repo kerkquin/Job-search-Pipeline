@@ -48,7 +48,7 @@ Then find jobs and track them:
 ./jobs status       # what's set up and running
 ```
 
-`./jobs auto on` walks you through making a long-lived Claude sign-in key (`claude setup-token`) and saving it in your Mac's Keychain yourself. It is never printed or stored in this folder. Before every search, the pipeline checks it is signed in to the account you chose, and stops if it isn't.
+`./jobs auto on` walks you through making a long-lived Claude sign-in key (`claude setup-token`) and saving it in your Mac's Keychain yourself. It is never printed or stored in this folder. Make the token while signed in to the same Claude account you chose on your first sweep: the daily search trusts the token you saved. When you run `./jobs sweep` yourself, it checks which account is signed in and asks before switching.
 
 ### How jobs are scored
 
