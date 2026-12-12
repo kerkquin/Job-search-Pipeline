@@ -1,0 +1,9 @@
+#!/bin/sh
+# One-time setup. Safe to run again.
+# Copyright (c) 2026 Kerk Gerald Quinamot. MIT License.
+cd "$(dirname "$0")" || exit 1
+echo "Setting up the job search pipeline..."
+if command -v npm >/dev/null 2>&1; then npm install --silent --no-fund --no-audit; fi
+git config core.hooksPath .githooks 2>/dev/null
+mkdir -p profile resume logs
+python3 -m jobpipe.cli check && echo "\nAll set. Next: ./jobs resume"
