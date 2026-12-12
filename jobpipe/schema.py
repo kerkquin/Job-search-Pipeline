@@ -29,6 +29,18 @@ def _work_numbers(facts):
     return _nums(json.dumps(f, ensure_ascii=False)) | years
 
 
+SUFFIXES = {"inc", "incorporated", "llc", "ltd", "limited", "co", "corp", "corporation", "company",
+            "gmbh", "pty", "plc", "sa", "bv", "ag", "pte", "pvt", "private", "group"}
+NOT_CLAIMS = re.compile(r"\b24\s*[/x]\s*7\b", re.IGNORECASE)
+
+
+def company_key(name):
+    words = re.findall(r"[^\W_]+", str(name or "").lower())
+    while words and words[-1] in SUFFIXES:
+        words.pop()
+    return " ".join(words)
+
+
 def _term(t):
     return re.compile(r"(?<!\w)" + re.escape(t) + r"(?!\w)", re.IGNORECASE)
 
@@ -72,7 +84,7 @@ def _texts(version, contact):
 def validate_resume(resume, facts):
     errs, warns = [], []
     known_nums = _work_numbers(facts)
-    companies = {str(r.get("company") or "").lower() for r in facts.get("roles") or []}
+    companies = {company_key(r.get("company")) for r in facts.get("roles") or []}
     never = [_term(t.strip()) for t in facts.get("never_mention") or [] if t and t.strip()]
     contact = resume.get("contact") or {}
     contact_text = " ".join(str(v) for v in contact.values())
@@ -86,14 +98,14 @@ def validate_resume(resume, facts):
         if not v.get("roles"):
             errs.append(f"{key}: has no jobs")
         for r in v.get("roles") or []:
-            if str(r.get("company") or "").lower() not in companies:
+            if company_key(r.get("company")) not in companies:
                 errs.append(f"{key}: company '{r.get('company')}' is not in your facts")
         for text, where in _texts(v, contact):
             low = text.lower()
             for t in never:
                 if t.search(text):
                     errs.append(f"{key}: never-mention term found in {where}")
-            for n in sorted(_nums(text)):
+            for n in sorted(_nums(NOT_CLAIMS.sub(" ", text))):
                 if n not in known_nums:
                     errs.append(f"{key}: the number {n} in {where} is not in your facts")
             for b in BANNED:

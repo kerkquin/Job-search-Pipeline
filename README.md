@@ -36,6 +36,10 @@ Your resumes appear in `resume/`. Run `./jobs resume` again any time: Claude rea
 
 `profile/` (your facts) and `resume/` (your files) are never committed: they are in `.gitignore`. The interview runs on your own Claude sign-in in a restricted session: Claude gets only file reading and writing, no commands, no web and none of your other Claude add-ons, and it can only change files in `profile/` without asking. If it ever asks to touch another file, say no.
 
+## Contributing
+
+`./setup` turns on a pre-push check that blocks real-looking emails and phone numbers (fictional ones like `example.com` or 555 numbers are fine). You can add your own private terms, one per line, to `~/.config/job-pipeline/denylist.txt`; that file never enters the repo. GitHub runs the same email and phone check on every push.
+
 ## Run the tests
 
 ```sh

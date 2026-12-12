@@ -17,7 +17,9 @@ def _slug(text):
 
 
 def file_stem(resume, version):
-    return f"{_slug(resume['contact']['name'])}_{_slug(version['title'])}"
+    stem = f"{_slug(resume['contact']['name'])}_{_slug(version['title'])}"
+    same = [v for v in resume.get("versions", []) if v.get("title") == version.get("title")]
+    return stem + f"_{_slug(version['key'])}" if len(same) > 1 else stem
 
 
 def build(resume_path, out_dir, key, run=subprocess.run):

@@ -34,7 +34,7 @@ if __name__ == "__main__":
 class CommitScanTest(unittest.TestCase):
     def test_finds_term_in_commit_author_email(self):
         from privacy_scan import scan_commits
-        log = "abc123\x1fKerk\x1fkerk@acme.com.au\x1fsubject\x1e"
+        log = "abc123\x1fKerk\x1fkerk@acme.com.au\x1fsubject\x1e"  # pii-ok (fake test data)
         self.assertEqual(scan_commits(log, ["acme"]), ["abc123"])
 
     def test_clean_commits_pass(self):

@@ -9,6 +9,8 @@ jobs:
         with: { python-version: "3.12" }
       - uses: actions/setup-node@v4
         with: { node-version: "20" }
+      - name: No real emails or phone numbers in the repo
+        run: python3 scripts/privacy_scan.py
       - run: npm ci
       - run: brew install poppler && brew install --cask libreoffice
       - run: python3 -m unittest discover -s tests -v
