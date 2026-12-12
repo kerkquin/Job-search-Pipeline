@@ -6,6 +6,17 @@ A free, open-source job search pipeline for people who were recently laid off. I
 
 Coming next: a daily job finder that checks every posting is real and still open, scores how well it fits you, and puts it on a local board with follow-up reminders.
 
+## This pipeline uses AI
+
+The pipeline is a set of plain scripts, but the parts that think run on **Claude**, Anthropic's AI, through the Claude Code command line, using your own paid Claude plan:
+
+- **The resume interview:** Claude asks the questions, keeps track of your answers, and drafts the wording for you to approve.
+- **The job finder (coming next):** Claude searches job sites, opens each posting to check it's real and open, and scores the fit.
+
+What does **not** use AI: building the Word and PDF files, every check on your resume (invented numbers, never-mention list, page count, readable text), and the privacy checks. Those are ordinary code that behaves the same every time.
+
+AI can still get things wrong. Read every line of your resume before you send it.
+
 ## What you need
 
 - A Mac with Terminal

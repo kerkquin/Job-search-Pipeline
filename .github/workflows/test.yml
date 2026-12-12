@@ -12,5 +12,7 @@ jobs:
       - name: No real emails or phone numbers in the repo
         run: python3 scripts/privacy_scan.py
       - run: npm ci
-      - run: brew install poppler && brew install --cask libreoffice
+      - run: brew install poppler
+      - name: LibreOffice (PDF tests skip if the download is unavailable)
+        run: brew install --cask libreoffice || echo "::warning::LibreOffice download failed; PDF tests will be skipped"
       - run: python3 -m unittest discover -s tests -v
