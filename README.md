@@ -24,6 +24,7 @@ AI can still get things wrong. Read every line of your resume before you send it
 - A Mac with Terminal
 - A paid Claude plan and [Claude Code](https://claude.com/claude-code), signed in
 - [Homebrew](https://brew.sh), then: `brew install python node poppler && brew install --cask libreoffice`
+- Not using Homebrew? You need Python 3.12 or newer, Node.js 24 or newer, poppler and LibreOffice. These are the versions the automatic tests check.
 
 ## Start
 
