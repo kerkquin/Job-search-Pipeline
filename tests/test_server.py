@@ -57,8 +57,18 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(s, 400)
 
     def test_body_too_large_413(self):
-        s, _ = self.req("PUT", "/api/apps/a1", "x" * 262145, {"X-Jobboard": "1"})
-        self.assertEqual(s, 413)
+        # Send only the headers: the server refuses by Content-Length without reading the body.
+        # Streaming a real oversized body races the server closing the socket (reset on CI runners).
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        c.putrequest("PUT", "/api/apps/a1", skip_host=True)
+        c.putheader("Host", f"localhost:{self.port}")
+        c.putheader("X-Jobboard", "1")
+        c.putheader("Content-Length", "262145")
+        c.endheaders()
+        r = c.getresponse()
+        r.read()
+        c.close()
+        self.assertEqual(r.status, 413)
 
     def test_bad_host_403(self):
         self.assertEqual(self.req("GET", "/api/apps", host="evil.example")[0], 403)
