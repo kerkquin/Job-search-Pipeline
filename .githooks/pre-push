@@ -1,0 +1,3 @@
+#!/bin/sh
+# Blocks a push when a tracked file contains a term from ~/.config/job-pipeline/denylist.txt
+exec python3 "$(git rev-parse --show-toplevel)/scripts/privacy_scan.py"

@@ -1,0 +1,10 @@
+# Your personal data never leaves your Mac
+profile/
+resume/
+logs/
+data/
+# Generated
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
