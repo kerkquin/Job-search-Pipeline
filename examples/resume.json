@@ -1,0 +1,28 @@
+{
+  "contact": {"name": "Alex Rivera", "location": "Austin, Texas, USA (remote)", "phone": "+1 555 010 2030", "email": "alex.rivera@example.com", "links": ["linkedin.com/in/example"]},
+  "paper": "Letter",
+  "versions": [
+    {"key": "general", "title": "Senior QA Engineer",
+     "summary": "QA engineer with web and mobile testing experience since 2015. I test checkout and login flows end to end, write clear bug reports, and have led a team of 5 testers.",
+     "skills": [{"label": "Testing", "items": ["Regression", "Exploratory", "API testing"]}, {"label": "Tools", "items": ["Playwright", "Postman", "Jira", "TestRail", "SQL"]}],
+     "roles": [
+       {"company": "Northwind Labs", "title": "Senior QA Engineer", "location": "Remote", "dates": "Mar 2019 – Oct 2026",
+        "bullets": ["Tested a web checkout used by 3 retail brands.", "Led a team of 5 testers.", "Wrote Playwright tests in TypeScript for login and checkout."]},
+       {"company": "Brightline Retail", "title": "QA Analyst", "location": "Austin, Texas", "dates": "Jun 2015 – Feb 2019",
+        "bullets": ["Ran manual regression for the iOS and Android apps before each release.", "Reported bugs in Jira with steps, logs and screenshots."]}],
+     "projects": [],
+     "certifications": ["ISTQB Certified Tester Foundation Level (CTFL)"],
+     "education": ["BS Computer Science, University of Texas at Austin, 2015"]},
+    {"key": "automation", "title": "QA Automation Engineer",
+     "summary": "QA engineer who writes Playwright tests in TypeScript and tests APIs with Postman. Testing web and mobile apps since 2015.",
+     "skills": [{"label": "Automation", "items": ["Playwright", "TypeScript", "Postman"]}, {"label": "Tools", "items": ["Jira", "TestRail", "SQL"]}],
+     "roles": [
+       {"company": "Northwind Labs", "title": "Senior QA Engineer", "location": "Remote", "dates": "Mar 2019 – Oct 2026",
+        "bullets": ["Wrote Playwright tests in TypeScript for login and checkout.", "Tested a web checkout used by 3 retail brands."]},
+       {"company": "Brightline Retail", "title": "QA Analyst", "location": "Austin, Texas", "dates": "Jun 2015 – Feb 2019",
+        "bullets": ["Ran manual regression for the iOS and Android apps before each release."]}],
+     "projects": [],
+     "certifications": ["ISTQB Certified Tester Foundation Level (CTFL)"],
+     "education": ["BS Computer Science, University of Texas at Austin, 2015"]}
+  ]
+}

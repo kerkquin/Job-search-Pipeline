@@ -1,0 +1,22 @@
+{
+  "name": "Alex Rivera",
+  "contact": {"email": "alex.rivera@example.com", "phone": "+1 555 010 2030", "location": "Austin, Texas, USA", "links": ["linkedin.com/in/example"]},
+  "remote": "Remote only",
+  "hours": "US Central business hours",
+  "salary_floor": {"amount": 90000, "currency": "USD", "period": "year"},
+  "target_titles": ["Senior QA Engineer", "QA Automation Engineer"],
+  "never_mention": ["Contoso Freelance"],
+  "roles": [
+    {"company": "Northwind Labs", "title": "Senior QA Engineer", "location": "Remote", "start": "2019-03", "end": "2026-10",
+     "team_size": "5 testers",
+     "did": ["Tested a web checkout used by 3 retail brands", "Wrote Playwright tests in TypeScript for login and checkout", "Led a team of 5 testers"],
+     "tools": ["Playwright", "TypeScript", "Postman", "Jira"]},
+    {"company": "Brightline Retail", "title": "QA Analyst", "location": "Austin, Texas", "start": "2015-06", "end": "2019-02",
+     "did": ["Ran manual regression for the iOS and Android apps before each release", "Reported bugs in Jira with steps, logs and screenshots"],
+     "tools": ["Jira", "TestRail"]}
+  ],
+  "certifications": ["ISTQB Certified Tester Foundation Level (CTFL)"],
+  "education": ["BS Computer Science, University of Texas at Austin, 2015"],
+  "skills": ["Playwright", "TypeScript", "Postman", "SQL", "Jira", "TestRail"],
+  "projects": []
+}
