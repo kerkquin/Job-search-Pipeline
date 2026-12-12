@@ -1,0 +1,8 @@
+{
+  "name": "job-search-pipeline",
+  "private": true,
+  "description": "Resume builder and job search pipeline for people between jobs",
+  "license": "MIT",
+  "author": "Kerk Gerald Quinamot",
+  "dependencies": { "docx": "^9.16.2" }
+}
