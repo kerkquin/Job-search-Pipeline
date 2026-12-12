@@ -1,1 +1,47 @@
-# Job-search-Pipeline
+# Job Search Pipeline
+
+A free, open-source job search pipeline for people who were recently laid off. It runs on your own Mac with your own Claude subscription.
+
+**Part 1, available now: resume builder.** Claude interviews you one question at a time, saves only the facts you confirm, drafts the wording in plain human language for you to approve, and builds two ATS-friendly resumes (a general one and a specialist one) as Word and PDF files.
+
+Coming next: a daily job finder that checks every posting is real and still open, scores how well it fits you, and puts it on a local board with follow-up reminders.
+
+## What you need
+
+- A Mac with Terminal
+- A paid Claude plan and [Claude Code](https://claude.com/claude-code), signed in
+- [Homebrew](https://brew.sh), then: `brew install python node poppler && brew install --cask libreoffice`
+
+## Start
+
+```sh
+git clone https://github.com/kerkquin/Job-search-Pipeline.git
+cd Job-search-Pipeline
+./setup                              # installs the Word library and checks everything
+./jobs resume                        # interview, then build your resumes
+./jobs resume --from ~/Downloads/old-resume.pdf   # start from your current resume
+./jobs resume --render-only          # rebuild the files after editing profile/
+```
+
+Your resumes appear in `resume/`. Run `./jobs resume` again any time: Claude reads your saved facts and asks what changed.
+
+## How it keeps your resume honest and human
+
+- **Nothing is invented.** Every number in the resume must exist in your saved facts, and every employer must be one you listed. If not, the build stops and tells you which line.
+- **A never-mention list.** Tell Claude about anything that must stay off your resume, such as a current client or a confidential project. The build checks for it every time.
+- **Plain language.** Words like "spearheaded" or "results-driven" are flagged so you can say what you actually did.
+- **ATS-safe layout.** One column, no tables or photos, a standard font. The PDF is checked so your name, email and employers can be read as text, and so it fits the page limit (one page under 10 years of experience, two at most).
+
+## Your data stays on your Mac
+
+`profile/` (your facts) and `resume/` (your files) are never committed: they are in `.gitignore`. The interview runs on your own Claude sign-in, and Claude may only write inside `profile/`. It cannot run commands or browse the web during the interview.
+
+## Run the tests
+
+```sh
+python3 -m unittest discover -s tests
+```
+
+## License
+
+MIT License. Copyright (c) 2026 Kerk Gerald Quinamot. See [LICENSE](LICENSE).
